@@ -1,0 +1,57 @@
+can_fusion_odom_node:
+  ros__parameters:
+    # ===== CAN Configuration =====
+    can_interface: "can0"
+    can_bitrate: 500000        # Must match ESP32 (500000 or 1000000)
+
+    # ===== Frame IDs =====
+    frame_id: "base_link"
+
+    # ===== Data rate =====
+    publish_rate: 100.0        # ESP32 sends at 100 Hz (10ms period)
+
+    # ===== PID Parameters =====
+    pid:
+      # Linear velocity PID gains
+      linear:
+        kp: 1.0              # Proportional gain
+        ki: 0.1              # Integral gain
+        kd: 0.05             # Derivative gain
+
+      # Angular velocity PID gains
+      angular:
+        kp: 1.5              # Proportional gain
+        ki: 0.1              # Integral gain
+        kd: 0.1              # Derivative gain
+
+      # Velocity limits
+      max_linear_velocity: 1.0    # m/s
+      max_angular_velocity: 2.0   # rad/s
+
+      # Motor control
+      max_motor_command: 255      # PWM value (0-255)
+      enable_control: false       # Safety: disabled by default (set to true to enable)
+
+    # ===== Robot Geometry =====
+    robot:
+      wheelbase: 0.085           # Distance between wheels (meters) - from GUIDE.md
+      wheel_diameter: 0.060      # Wheel diameter (meters) - from GUIDE.md
+
+# PID Tuning Notes:
+#
+# Start with P-only control:
+#   1. Set Ki=0, Kd=0
+#   2. Increase Kp until oscillation occurs
+#   3. Reduce Kp to 50-70% of oscillation value
+#
+# Add I term for steady-state error:
+#   1. Increase Ki slowly until steady-state error is eliminated
+#   2. Too much Ki causes overshoot and instability
+#
+# Add D term for damping:
+#   1. Increase Kd to reduce overshoot
+#   2. Too much Kd causes noise amplification
+#
+# Typical starting values:
+#   - Linear: Kp=1.0, Ki=0.1, Kd=0.05
+#   - Angular: Kp=1.5, Ki=0.1, Kd=0.1

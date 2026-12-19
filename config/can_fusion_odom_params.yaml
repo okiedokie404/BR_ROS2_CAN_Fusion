@@ -1,0 +1,11 @@
+can_fusion_odom_node:
+  ros__parameters:
+    # CAN Configuration
+    can_interface: "can0"
+    can_bitrate: 500000        # Must match ESP32 (500000 or 1000000)
+
+    # Frame IDs
+    frame_id: "base_link"
+
+    # Data rate
+    publish_rate: 100.0        # ESP32 sends at 100 Hz (10ms period)
