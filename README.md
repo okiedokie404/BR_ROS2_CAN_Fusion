@@ -11,38 +11,41 @@ Reads dual encoder and IMU data from ESP32 via CAN bus and publishes ROS2 odomet
 - 🎯 Clean topic names for easy integration
 - 🔌 Compatible with ROS2 nav2 stack
 - **🎛️ Optional PID velocity control with adjustable parameters**
-- **🤖 Mecanum chassis support with 4-wheel control**
+- **🤖 Integrated with chassis_control for mecanum drive**
 
-## Available Modes
+## Three Modes Available
 
 ### 1. Odometry Only (Basic)
-Reads encoder/IMU data and publishes odometry without motor control.
+Reads encoder/IMU data from ESP32 and publishes odometry without motor control.
 
 ```bash
 ros2 launch can_fusion_odom can_fusion_odom.launch.py
 ```
 
-### 2. Differential Drive + PID Control
-Adds closed-loop velocity control for 2-wheel differential drive robots.
+### 2. Odometry + PID Velocity Control (Standalone)
+Adds closed-loop velocity control - responds to `/cmd_vel` and sends motor commands via CAN.
 
 ```bash
 ros2 launch can_fusion_odom can_fusion_odom_pid.launch.py enable_control:=true
 ```
 
-### 3. Mecanum Chassis + PID Control ⭐ NEW
-Complete integration for 4-wheel mecanum chassis with DM motor drives.
-- Reads encoder/IMU from **can0** (ESP32)
-- Controls 4x DM motors on **can1**
-- 3-axis PID (vx, vy, wz)
-- Strafe capability!
+### 3. Chassis Control Integration (Recommended for Mecanum)
+Integrates with chassis_control for 4-wheel mecanum drive control.
 
 ```bash
-ros2 launch can_fusion_odom mecanum_odom_pid.launch.py enable_control:=true
+ros2 launch can_fusion_odom chassis_integration.launch.py enable_control:=true
 ```
 
-**📖 For complete documentation, setup, and PID tuning guide, see [USAGE_GUIDE.md](USAGE_GUIDE.md)**
+**📖 Documentation:**
+- **[INTEGRATION.md](INTEGRATION.md)** - Complete integration guide (chassis control, PID tuning, testing)
+- **Quick Reference:** See INTEGRATION.md sections for setup, configuration, and troubleshooting
 
-**🔧 For the bug-fix log (issues found by cross-checking against `chassis_control`), see [FIXES.md](FIXES.md)**
+## CAN Bus Architecture
+
+```
+can0 (500 kbit/s):  ESP32 → Encoders + IMU → can_fusion_odom
+can1 (990 kbit/s):  chassis_control → 4x DM Drives → Motors
+```
 
 ## Overview
 
@@ -444,7 +447,8 @@ ros2 node info /can_fusion_odom
 ### Support
 
 For issues or questions:
-- Check [USAGE_GUIDE.md](USAGE_GUIDE.md) for complete documentation, setup, and troubleshooting
+- Check [INTEGRATION_GUIDE.md](INTEGRATION_GUIDE.md) for complete ESP32 system documentation
+- Check [SETUP_COMPLETE.md](SETUP_COMPLETE.md) for setup instructions
 - Review troubleshooting section above
 
 ## License

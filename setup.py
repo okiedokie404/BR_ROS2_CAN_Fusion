@@ -28,7 +28,7 @@ setup(
         'console_scripts': [
             'can_fusion_odom_node = can_fusion_odom.can_fusion_odom_node:main',
             'can_fusion_odom_pid_node = can_fusion_odom.can_fusion_odom_pid_node:main',
-            'mecanum_odom_pid_node = can_fusion_odom.mecanum_odom_pid_node:main',
+            'can_fusion_chassis_node = can_fusion_odom.can_fusion_chassis_integration:main',
         ],
     },
 )

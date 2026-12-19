@@ -1,0 +1,49 @@
+can_fusion_odom_node:
+  ros__parameters:
+    # ===== CAN Configuration (can0 for ESP32 sensors) =====
+    can_interface: "can0"      # ESP32 encoders/IMU on can0
+    can_bitrate: 500000        # Must match ESP32
+    frame_id: "base_link"
+    publish_rate: 100.0
+
+    # ===== PID Parameters =====
+    pid:
+      # Linear velocity PID
+      linear:
+        kp: 1.0
+        ki: 0.1
+        kd: 0.05
+
+      # Angular velocity PID
+      angular:
+        kp: 1.5
+        ki: 0.1
+        kd: 0.1
+
+      # Velocity limits
+      max_linear_velocity: 0.3   # m/s (conservative for indoor)
+      max_angular_velocity: 1.0  # rad/s
+
+      # Velocity filter (EMA low-pass filter, 0-1)
+      velocity_filter_alpha: 0.3  # Higher = less filtering
+
+      # Enable control (set to true when ready)
+      enable_control: false
+
+    # ===== Chassis Control Integration =====
+    chassis:
+      # Integration mode: "ros_topic" or "udp"
+      integration_mode: "ros_topic"
+
+      # ROS topic mode: publish Twist messages to this topic
+      cmd_topic: "/chassis/cmd_vel"
+
+      # UDP mode: send JSON commands to chassis_control
+      udp_host: "127.0.0.1"
+      udp_port: 9001
+
+# Notes:
+# - Node name "can_fusion_odom_node" MUST match launch file
+# - can0: ESP32 sensors (READ ONLY)
+# - can1: DM motor drives (controlled by chassis_control)
+# - velocity_filter_alpha: 0.2-0.4 recommended for 100 Hz data
