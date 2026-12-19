@@ -42,6 +42,8 @@ ros2 launch can_fusion_odom mecanum_odom_pid.launch.py enable_control:=true
 
 **📖 For complete documentation, setup, and PID tuning guide, see [USAGE_GUIDE.md](USAGE_GUIDE.md)**
 
+**🔧 For the bug-fix log (issues found by cross-checking against `chassis_control`), see [FIXES.md](FIXES.md)**
+
 ## Overview
 
 This package receives data from the ESP32 dead reckoning system via CAN bus (can0) and publishes:

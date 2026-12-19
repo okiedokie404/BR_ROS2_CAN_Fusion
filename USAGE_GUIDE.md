@@ -596,6 +596,11 @@ sudo apt install ros-humble-navigation2
 3. **Enable Flag**: Control disabled by default
 4. **Clean Shutdown**: Motors stop and disable on Ctrl+C
 5. **Watchdog**: Auto-disable on sustained errors
+6. **Feedback Timeout Fault**: Motors zero and disable if any drive stops sending feedback for >500 ms
+7. **Comm-Lost Recovery**: A drive that latches the 0xD comm-lost fault is automatically cleared and re-enabled (up to 3 attempts) before latching a chassis-wide fault
+8. **CAN Failure Latch**: More than 10 consecutive CAN send failures, or a CAN BUS-OFF event, zeroes and disables all motors
+
+> See [FIXES.md](FIXES.md) for the full list of fixes applied to this package.
 
 ---
 

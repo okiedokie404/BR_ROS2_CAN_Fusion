@@ -163,9 +163,10 @@ class MecanumOdomPIDNode(Node):
         self.wheel_speeds_pub = self.create_publisher(Float32MultiArray, "pid/wheel_speeds", 10)
 
         # Subscribers
+        # Use absolute topic name so the node works correctly under any namespace.
         self.cmd_vel_sub = self.create_subscription(
             Twist,
-            "cmd_vel",
+            "/cmd_vel",
             self.cmd_vel_callback,
             10
         )
@@ -260,6 +261,17 @@ class MecanumOdomPIDNode(Node):
         if not self.control_enabled:
             return
 
+        # Drain CAN1 feedback frames and run health checks each cycle.
+        self.motor_controller.drain_feedback()
+        self.motor_controller.check_health()
+
+        if self.motor_controller.fault_latched:
+            self.get_logger().error(
+                f"Motor fault: {self.motor_controller.fault_reason}",
+                throttle_duration_sec=5.0
+            )
+            return
+
         # Check for command timeout (1 second)
         time_since_cmd = (self.get_clock().now() - self.last_cmd_time).nanoseconds / 1e9
         if time_since_cmd > 1.0:
@@ -267,14 +279,20 @@ class MecanumOdomPIDNode(Node):
             self.cmd_vy = 0.0
             self.cmd_wz = 0.0
 
-        # Run PID controllers
+        # PID output is a velocity correction; add feedforward (cmd_vel) on top
+        # so the drive tracks the setpoint without depending entirely on Ki.
+        # Re-tune gains after enabling feedforward: smaller Kp/Ki are typical.
         current_time = time.time()
-        vx_output = self.pid_vx.update(self.cmd_vx, self.current_vx, current_time)
-        vy_output = self.pid_vy.update(self.cmd_vy, self.current_vy, current_time)
-        wz_output = self.pid_wz.update(self.cmd_wz, self.current_wz, current_time)
+        vx_correction = self.pid_vx.update(self.cmd_vx, self.current_vx, current_time)
+        vy_correction = self.pid_vy.update(self.cmd_vy, self.current_vy, current_time)
+        wz_correction = self.pid_wz.update(self.cmd_wz, self.current_wz, current_time)
+
+        target_vx = self.cmd_vx + vx_correction
+        target_vy = self.cmd_vy + vy_correction
+        target_wz = self.cmd_wz + wz_correction
 
         # Convert to wheel velocities using mecanum kinematics
-        wheel_vels = self.kinematics.inverse_kinematics(vx_output, vy_output, wz_output)
+        wheel_vels = self.kinematics.inverse_kinematics(target_vx, target_vy, target_wz)
 
         # Apply motor directions
         wheel_vels = self.kinematics.apply_motor_directions(wheel_vels, self.motor_directions)
@@ -345,10 +363,8 @@ class MecanumOdomPIDNode(Node):
         """Clean shutdown"""
         self.get_logger().info("Shutting down...")
 
-        # Stop and disable motors
-        if self.control_enabled:
-            self.motor_controller.stop_all()
-            time.sleep(0.1)
+        # Stop motors (3x zero frames) and disable drives, then close CAN1.
+        if hasattr(self, 'motor_controller'):
             self.motor_controller.close()
 
         # Close CAN buses
