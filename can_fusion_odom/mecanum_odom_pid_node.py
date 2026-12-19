@@ -238,8 +238,8 @@ class MecanumOdomPIDNode(Node):
 
         # Convert to body frame using yaw
         yaw_rad = math.radians(self.yaw)
-        self.current_vx = dx * math.cos(yaw_rad) + dy * math.sin(yaw_rad)
-        self.current_vy = -dx * math.sin(yaw_rad) + dy * math.cos(yaw_rad)
+        self.current_vx = (dx * math.cos(yaw_rad) + dy * math.sin(yaw_rad)) / dt
+        self.current_vy = (-dx * math.sin(yaw_rad) + dy * math.cos(yaw_rad)) / dt
 
         # Angular velocity
         dyaw = self.yaw - self.prev_yaw
